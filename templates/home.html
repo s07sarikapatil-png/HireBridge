@@ -1,0 +1,20 @@
+{% extends "index.html" %}
+{% block content %}
+<h2>{{ 'Your vacancies' if session.role=='employer' else 'Find your next job' }}</h2>
+<form class="row g-2 my-3">
+ <div class="col-md-6"><input class="form-control" name="q" placeholder="Title, company or skill" value="{{ request.args.q }}"></div>
+ <div class="col-md-4"><input class="form-control" name="location" placeholder="Location" value="{{ request.args.location }}"></div>
+ <div class="col-md-2"><button class="btn btn-primary w-100">Search</button></div>
+</form>
+<div class="row g-3">
+{% for j in jobs %}
+ <div class="col-md-6"><a class="card p-3 h-100 text-decoration-none" href="{{ url_for('view', jid=j.id) }}">
+  <h5>{{ j.title }}</h5>
+  <div>{{ j.company }}, {{ j.location }}</div>
+  <div class="my-2">{{ j.salary }}</div>
+  <span class="badge align-self-start text-bg-{{ 'success' if j.status=='Open' else 'secondary' }}">{{ j.status }}</span>
+ </a></div>
+{% else %}<p>No jobs found. Try a different search.</p>
+{% endfor %}
+</div>
+{% endblock %}

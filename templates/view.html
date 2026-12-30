@@ -1,0 +1,35 @@
+{% extends "index.html" %}
+{% block content %}
+<div class="card p-4 mb-3">
+ <h2>{{ job.title }}</h2>
+ <p>{{ job.company }}, {{ job.location }}. Salary: {{ job.salary }}. Status: {{ job.status }}</p>
+ <p>{{ job.description }}</p>
+ {% if owner %}<a class="btn btn-primary align-self-start" href="{{ url_for('add', jid=job.id) }}">Edit vacancy</a>
+ {% elif session.role=='seeker' %}
+  {% if mine %}<p>Your application: <b>{{ mine.status }}</b></p>
+   {% if mine.status=='Selected' %}<a class="btn btn-primary align-self-start" href="{{ url_for('letter', aid=mine.id) }}">Download interview letter</a>{% endif %}
+  {% elif job.status=='Open' %}
+   <form method="post"><input type="hidden" name="token" value="{{ session.token }}"><button class="btn btn-primary">Apply now</button></form>
+  {% endif %}
+ {% endif %}
+</div>
+{% if owner %}
+<h4>Applicants</h4>
+{% for a in applicants %}
+<div class="card p-3 mb-2">
+ <b>{{ a.name }} ({{ a.status }})</b>
+ <div>{{ a.email }} {{ a.phone }}</div>
+ <div>Skills: {{ a.skills }}. Education: {{ a.education }}. Experience: {{ a.experience }}</div>
+ <form method="post" action="{{ url_for('decide', aid=a.id) }}" class="row g-2 mt-1">
+  <input type="hidden" name="token" value="{{ session.token }}">
+  <div class="col-md-2"><select class="form-select" name="status">{% for s in ['Applied','Selected','Rejected'] %}<option {{ 'selected' if a.status==s }}>{{s}}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><input class="form-control" type="date" name="date" value="{{ a.interview_date or '' }}"></div>
+  <div class="col-md-2"><input class="form-control" type="time" name="time" value="{{ a.interview_time or '' }}"></div>
+  <div class="col-md-4"><input class="form-control" name="venue" placeholder="Venue" value="{{ a.venue or '' }}"></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Update</button></div>
+ </form>
+</div>
+{% else %}<p>No applications yet.</p>
+{% endfor %}
+{% endif %}
+{% endblock %}

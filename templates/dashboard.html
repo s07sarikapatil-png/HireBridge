@@ -1,0 +1,26 @@
+{% extends "index.html" %}
+{% block content %}
+<h2>Dashboard</h2>
+<div class="row g-3 mb-3">
+ <div class="col-md-4"><div class="card p-3 h-100"><h5>Application status</h5><canvas id="pie"></canvas></div></div>
+ <div class="col-md-8"><div class="card p-3 h-100"><h5>Applications per job</h5><canvas id="bar"></canvas></div></div>
+</div>
+<div class="card p-3 table-responsive"><table class="table mb-0">
+ <tr><th>Candidate</th><th>Job</th><th>Status</th><th></th></tr>
+ {% for r in rows %}
+ <tr><td>{{ r.name }}</td><td><a href="{{ url_for('view', jid=r.job_id) }}">{{ r.title }}</a></td><td>{{ r.status }}</td>
+ <td>{% if session.role=='seeker' and r.status=='Selected' %}<a class="btn btn-sm btn-primary" href="{{ url_for('letter', aid=r.id) }}">Download letter</a>{% endif %}</td></tr>
+ {% else %}<tr><td colspan="4">No applications yet.</td></tr>
+ {% endfor %}
+</table></div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+Chart.defaults.color='#dfe3ff';
+const status={{ status|tojson }}, jobs={{ per_job|tojson }};
+new Chart(pie,{type:'doughnut',data:{labels:Object.keys(status),datasets:[{data:Object.values(status),backgroundColor:['#ffb454','#35d0ba','#ff6b81']}]}});
+new Chart(bar,{type:'bar',data:{labels:Object.keys(jobs),datasets:[{label:'Applications',data:Object.values(jobs),backgroundColor:'#35d0ba'}]},
+ options:{scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+</script>
+{% endblock %}

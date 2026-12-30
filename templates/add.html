@@ -1,0 +1,16 @@
+{% extends "index.html" %}
+{% block content %}
+<form method="post" class="card p-4 mx-auto" style="max-width:640px">
+ <h3>{{ 'Edit vacancy' if job else 'Post a job' }}</h3>
+ <input type="hidden" name="token" value="{{ session.token }}">
+ {% for f in ['title','company','location','salary'] %}
+ <input class="form-control my-2" name="{{f}}" placeholder="{{ f|title }}" value="{{ job[f] if job }}" required>
+ {% endfor %}
+ <textarea class="form-control my-2" name="description" rows="4" placeholder="Description" required>{{ job.description if job }}</textarea>
+ <label>Job status</label>
+ <select class="form-select my-2" name="status">
+  {% for s in ['Open','Closed'] %}<option {{ 'selected' if job and job.status==s }}>{{s}}</option>{% endfor %}
+ </select>
+ <button class="btn btn-primary">Save vacancy</button>
+</form>
+{% endblock %}
